@@ -4,9 +4,10 @@ import { ListView } from "std-widgets.slint";
 
 /// Scrollable drop-down list
 export component Dropdown inherits Rectangle {
-    width: 120px;
+    min-width: 88px;
     height: 44px;
 
+    horizontal-stretch: 0;
     background: Palette.surface;
     border-radius: self.height / 2;
     border-width: 1px;
