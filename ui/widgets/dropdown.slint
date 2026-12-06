@@ -54,46 +54,46 @@ export component Dropdown inherits Rectangle {
 
             HorizontalLayout {
                 padding: 4px;
-                padding-right: flick.content-height > flick.height ? 12px : self.padding;
+                padding-right: view.content-height > view.height ? 12px : self.padding;
 
                 // Content
-                flick := Flickable {
-                    VerticalLayout {
-                        for label[idx] in root.model: Rectangle {
-                            height: 30px;
-                            border-radius: 12px;
-                            background: item-area.has-hover ? Palette.surface.brighter(20%) : Palette.surface;
+                view := ListView {
+                    vertical-scrollbar-policy: always-off;
+                    horizontal-scrollbar-policy: always-off;
 
-                            HorizontalLayout {
-                                padding-left: 8px;
-                                cross-axis-alignment: center;
+                    for label[idx] in root.model: Rectangle {
+                        height: 30px;
+                        border-radius: 12px;
+                        background: item-area.has-hover ? Palette.surface.brighter(20%) : Palette.surface;
 
-                                Text {
-                                    text: label;
-                                    overflow: elide;
-                                    color: root.current-index == idx ? Palette.primary : Palette.foreground;
+                        HorizontalLayout {
+                            padding-left: 8px;
+                            cross-axis-alignment: center;
+
+                            Text {
+                                text: label;
+                                overflow: elide;
+                                color: root.current-index == idx ? Palette.primary : Palette.foreground;
+                            }
+                        }
+
+                        item-area := TouchArea {
+                            clicked => {
+                                if (root.current-index != idx) {
+                                    root.current-index = idx;
+                                    root.selected(root.current-index);
                                 }
+                                menu.close();
                             }
 
-                            item-area := TouchArea {
-                                clicked => {
-                                    if (root.current-index != idx) {
-                                        root.current-index = idx;
-                                        root.selected(root.current-index);
-                                    }
-
-                                    menu.close();
-                                }
-
-                                mouse-cursor: pointer;
-                            }
+                            mouse-cursor: pointer;
                         }
                     }
                 }
             }
 
             // Scrollbar
-            if flick.content-height > flick.height: Rectangle {
+            if view.content-height > view.height: Rectangle {
                 /// Vertical padding
                 property <length> track-padding: 12px;
 
@@ -101,13 +101,13 @@ export component Dropdown inherits Rectangle {
                 property <length> track-height: parent.height - self.track-padding * 2;
 
                 /// The ratio of the scrollbar's height to the height of the flickable content
-                property <float> ratio: self.track-height / flick.content-height;
+                property <float> ratio: self.track-height / view.content-height;
 
                 width: 6px;
-                height: self.track-height * (flick.height / flick.content-height);
+                height: max(24px, self.track-height * (view.height / view.content-height));
 
                 x: parent.width - self.width - 2px;
-                y: -flick.content-y * self.ratio + self.track-padding;
+                y: (-view.content-y / (view.content-height - view.height)) * (self.track-height - self.height) + self.track-padding;
 
                 background: scroll-touch-area.has-hover ? Palette.surface.brighter(100%) : Palette.surface.brighter(50%);
                 border-radius: self.width / 2;
@@ -118,8 +118,8 @@ export component Dropdown inherits Rectangle {
                     moved => {
                         if (self.pressed) {
                             let delta = self.pressed-y - self.mouse-y;
-                            let new-y = flick.content-y + delta / parent.ratio;
-                            flick.content-y = clamp(new-y, flick.height - flick.content-height, 0px);
+                            let new-y = view.content-y + delta / parent.ratio;
+                            view.content-y = clamp(new-y, view.height - view.content-height, 0px);
                         }
                     }
                 }
