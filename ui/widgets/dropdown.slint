@@ -12,6 +12,9 @@ export component Dropdown inherits Rectangle {
     border-width: 1px;
     border-color: Palette.surface.brighter(20%);
 
+    /// Fires when the selected value changes. Contains the new index of the selected value
+    callback selected(int);
+
     /// Values to display
     in property <[string]> model;
 
@@ -74,7 +77,11 @@ export component Dropdown inherits Rectangle {
 
                             item-area := TouchArea {
                                 clicked => {
-                                    root.current-index = idx;
+                                    if (root.current-index != idx) {
+                                        root.current-index = idx;
+                                        root.selected(root.current-index);
+                                    }
+
                                     menu.close();
                                 }
 
