@@ -1,0 +1,22 @@
+// Copyright (C) 2026 Maksim Shchavelev <maksimshchavelev@gmail.com>
+// SPDX-License-Identifier: GPL-3.0-or-later
+
+/// A darkening background used in conjunction with PopupWindow
+export component DimOverlay inherits Rectangle {
+    /// Is DimOverlay active and visible
+    in property <bool> active: false;
+
+    /// Background color of DimOverlay
+    in property <color> dim-color: rgba(0, 0, 0, 0.2);
+
+    /// Background blur radius
+    in property <length> blur-radius: 4px;
+
+    width: 100%;
+    height: 100%;
+
+    background: active ? dim-color : transparent;
+    backdrop-blur: active ? blur-radius : 0px;
+
+    if active: TouchArea { }
+}
