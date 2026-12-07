@@ -1,0 +1,40 @@
+// Copyright (C) 2026 Maksim Shchavelev <maksimshchavelev@gmail.com>
+// SPDX-License-Identifier: GPL-3.0-or-later
+
+import { Palette, Fonts } from "@theme";
+import { Text } from "text.slint";
+
+/// Button in Material design
+export component MaterialButton inherits Rectangle {
+    min-width: 64px;
+    min-height: 40px;
+
+    horizontal-stretch: 0;
+    background: Palette.primary;
+    border-radius: self.height / 2;
+
+    /// Text of the button
+    in property <string> text;
+
+    /// Font size of the label
+    in property <length> font-size: Fonts.font-size-default;
+
+    /// "Clicked" signal of the button
+    callback clicked <=> area.clicked;
+
+    HorizontalLayout {
+        padding-left: 16px;
+        padding-right: 16px;
+
+        Text {
+            text: root.text;
+            font-size: root.font-size;
+            horizontal-alignment: center;
+            vertical-alignment: center;
+        }
+    }
+
+    area := TouchArea {
+        mouse-cursor: pointer;
+    }
+}
