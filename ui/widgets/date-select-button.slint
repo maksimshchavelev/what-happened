@@ -1,0 +1,73 @@
+// Copyright (C) 2026 Maksim Shchavelev <maksimshchavelev@gmail.com>
+// SPDX-License-Identifier: GPL-3.0-or-later
+
+import { Palette } from "@theme";
+import { Text } from "text.slint";
+
+/// Adapter for DateSelectButton
+export global DateSelectButtonAdapter {
+    /// Get a localized date representation for display
+    pure callback date-localized-with-year(selected-day: int, selected-month: int, selected-year: int) -> string;
+
+    /// Get a localized date without year representation for display
+    pure callback date-localized-without-year(selected-day: int, selected-month: int) -> string;
+}
+
+/// Date selection button; displays the currently selected date
+export component DateSelectButton inherits Rectangle {
+    /// Whether to display the date with or without the year
+    in property <bool> with-year;
+
+    /// The number of the selected day to display
+    in property <int> selected-day: 1;
+
+    /// The number of the selected month to display
+    in property <int> selected-month: 1;
+
+    /// The number of the selected year to display
+    in property <int> selected-year;
+
+    /// Button was clicked
+    callback clicked();
+
+    height: 44px;
+    min-width: 120px;
+
+    background: Palette.panel;
+    border-color: Palette.panel.brighter(50%);
+    border-radius: 16px;
+    border-width: 1px;
+
+    HorizontalLayout {
+        padding: 12px;
+        spacing: 8px;
+        cross-axis-alignment: center;
+
+        Image {
+            source: @image-url("icons/calendar.svg");
+            colorize: Palette.foreground;
+        }
+
+        Text {
+            text: calculate_text();
+            horizontal-stretch: 1;
+
+            pure function calculate_text() -> string {
+                if (root.with-year) {
+                    return DateSelectButtonAdapter.date-localized-with-year(root.selected-day, root.selected-month, root.selected-year);
+                }
+                return DateSelectButtonAdapter.date-localized-without-year(root.selected-day, root.selected-month);
+            }
+        }
+
+        Text {
+            text: "▾";
+            color: Palette.foreground.transparentize(30%);
+        }
+    }
+
+    TouchArea {
+        clicked => { root.clicked(); }
+        mouse-cursor: pointer;
+    }
+}
