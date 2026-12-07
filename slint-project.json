@@ -1,0 +1,12 @@
+{
+  "edition": "1.19",
+  "main": "ui/main.slint",
+  "include-paths": [
+    "ui/res"
+  ],
+  "library-paths": {
+    "widgets": "ui/widgets/widgets.slint",
+    "theme": "ui/theme/theme.slint",
+    "components": "ui/components/components.slint"
+  }
+}
