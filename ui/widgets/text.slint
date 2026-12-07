@@ -2,9 +2,13 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 
 import { Palette, Fonts } from "@theme";
+import "fonts/Onest-Regular.ttf";
+import "fonts/Onest-Medium.ttf";
+import "fonts/Onest-SemiBold.ttf";
 
 /// Application-themed Text
 export component Text inherits Text {
     color: Palette.foreground;
     font-size: Fonts.font-size-default;
+    font-family: "Onest";
 }
