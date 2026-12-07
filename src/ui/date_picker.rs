@@ -10,15 +10,13 @@ use slint::{ComponentHandle, ModelRc, SharedString, VecModel};
 pub(super) fn setup(ui: &MainWindow) {
     let adapter = ui.global::<DatePickerAdapter>();
 
-    let now = Utc::now().date_naive();
-
-    adapter.set_day_index(now.day() as i32 - 1);
-    adapter.set_month_index(now.month() as i32 - 1);
-    adapter.set_year_index(0);
-
     adapter.on_days_model(days_model_handler);
     adapter.on_weekdays_model(weekdays_model_handler);
     adapter.on_years_model(years_model_handler);
+
+    adapter.on_current_day(|| Utc::now().date_naive().day() as i32);
+    adapter.on_current_month(|| Utc::now().date_naive().month() as i32);
+    adapter.on_current_year(|| Utc::now().date_naive().year());
 }
 
 /// Builds a model of days based on the selected month and year. For dropdown
