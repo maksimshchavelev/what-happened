@@ -1,0 +1,297 @@
+// Copyright (C) 2026 Maksim Shchavelev <maksimshchavelev@gmail.com>
+// SPDX-License-Identifier: GPL-3.0-or-later
+
+import { Palette, Fonts } from "@theme";
+import { MaterialButton } from "material-button.slint";
+import { Text } from "text.slint";
+import { Dropdown } from "dropdown.slint";
+
+/// Represents one day of a calendar
+export struct CalendarDay {
+    is_current_month: bool, ///< Does the date fall within the current month?
+    day: int,               ///< Day
+}
+
+/// Rust backend for DatePicker
+export global DatePickerAdapter {
+    /// Saved state of day index
+    in-out property <int> day-index;
+
+    /// Saved state of month index
+    in-out property <int> month-index;
+
+    /// Saved state of year index
+    in-out property <int> year-index;
+
+    /// Get a list of the days of the month for a specific month of the year. Months are numbered from 1 through 12, inclusive.
+    /// Note: Used in a dropdown menu to select a day of the week
+    pure callback days-model(month: int, year: int) -> [string];
+
+    /// Get a list of years
+    pure callback years-model() -> [string];
+
+    /// Get a list of the days of the month for a specific year to display in a table.
+    /// The list always contains 42 items
+    pure callback weekdays-model(month: int, year: int) -> [CalendarDay];
+}
+
+/// Stylized Material Popup for selecting a date, with or without the year
+export component DatePicker inherits PopupWindow {
+    width: 340px;
+    close-policy: PopupClosePolicy.close-on-click-outside;
+
+    /// Is date selected with year or not
+    out property <bool> with-year: true;
+
+    /// Selected day. Starts with "1"
+    out property <int> selected-day: day-index + 1;
+
+    /// Selected month. For example, "1" is "January"
+    out property <int> selected-month: month-index + 1;
+
+    /// Selected year
+    out property <int> selected-year: root.years-model[year-index].to-float();
+
+    /// Date selected. See other public properties
+    callback selected();
+
+    // --------------------- Internal State ---------------------
+
+    // Index of day in model
+    property <int> day-index: DatePickerAdapter.day-index;
+
+    // Index of month in model
+    property <int> month-index: DatePickerAdapter.month-index;
+
+    // Index of year in model
+    property <int> year-index: DatePickerAdapter.year-index;
+
+    /// List of all months
+    property <[string]> months: [
+        @tr("month" => "Январь"),
+        @tr("month" => "Февраль"),
+        @tr("month" => "Март"),
+        @tr("month" => "Апрель"),
+        @tr("month" => "Май"),
+        @tr("month" => "Июнь"),
+        @tr("month" => "Июль"),
+        @tr("month" => "Август"),
+        @tr("month" => "Сентябрь"),
+        @tr("month" => "Октябрь"),
+        @tr("month" => "Ноябрь"),
+        @tr("month" => "Декабрь"),
+    ];
+
+    /// List of all weekdays
+    property <[string]> weekdays: [
+        @tr("weekday" => "Пн"),
+        @tr("weekday" => "Вт"),
+        @tr("weekday" => "Ср"),
+        @tr("weekday" => "Чт"),
+        @tr("weekday" => "Пт"),
+        @tr("weekday" => "Сб"),
+        @tr("weekday" => "Вс")
+    ];
+
+    /// List of all years
+    property <[string]> years-model: DatePickerAdapter.years-model();
+
+    /// List of all days in selected month. For dropdown
+    property <[string]> days-model: DatePickerAdapter.days-model(root.selected-month, root.selected-year);
+
+    /// List of all days in selected month. For weekdays table
+    property <[CalendarDay]> weekdays-model: DatePickerAdapter.weekdays-model(root.selected-month, root.selected-year);
+
+    changed days-model => {
+        root.day-index = min(root.day-index, days-model.length - 1);
+    }
+
+    changed with-year => {
+        if (!with-year) {
+            root.year-index = 0;
+        }
+    }
+
+    Rectangle {
+        background: Palette.panel;
+        border-radius: 16px;
+        border-width: 1px;
+        border-color: Palette.panel.brighter(30%);
+
+        VerticalLayout {
+            padding: 16px;
+            spacing: 16px;
+            alignment: start;
+
+            // Select mode: with specific year or with any year
+            Rectangle {
+                background: Palette.surface;
+                border-radius: self.height / 2;
+                border-color: Palette.surface.brighter(20%);
+                border-width: 1px;
+
+                HorizontalLayout {
+                    padding: 1px;
+
+                    MaterialButton {
+                        text: @tr("С годом");
+                        background: root.with-year ? Palette.primary : Palette.surface;
+                        clicked => { root.with-year = true; }
+                    }
+
+                    MaterialButton {
+                        text: @tr("Любой год");
+                        background: !root.with-year ? Palette.primary : Palette.surface;
+                        clicked => { root.with-year = false; }
+                    }
+                }
+            }
+
+            // Dropdowns for select day, month and year
+            HorizontalLayout {
+                spacing: 8px;
+
+                // Days dropdown
+                days-dropdown := Dropdown {
+                    model: root.days-model;
+                    current-index <=> root.day-index;
+                }
+
+                // Months dropdown
+                Dropdown {
+                    horizontal-stretch: 1;
+                    model: root.months;
+                    current-index <=> root.month-index;
+                }
+
+                // Years dropdown
+                Dropdown {
+                    model: root.with-year ? root.years-model : ["-"];
+                    current-index <=> root.year-index;
+                }
+            }
+
+            // Row of weekdays
+            Rectangle {
+                background: Palette.panel.darker(15%);
+                border-color: Palette.panel.brighter(25%);
+                border-radius: 16px;
+                border-width: 1px;
+
+                VerticalLayout {
+                    padding: 8px;
+                    spacing: 8px;
+
+                    // Month selection
+                    HorizontalLayout {
+                        alignment: space-between;
+                        padding: 8px;
+
+                        Text {
+                            text: "<";
+                            font-size: Fonts.font-size-medium;
+
+                            TouchArea {
+                                mouse-cursor: pointer;
+                                clicked => { root.month-index = root.month-index > 0 ? root.month-index - 1 : 11; }
+                            }
+                        }
+
+                        Text {
+                            text: root.months[root.month-index];
+                            font-size: Fonts.font-size-medium;
+                        }
+
+                        Text {
+                            text: ">";
+                            font-size: Fonts.font-size-medium;
+
+                            TouchArea {
+                                mouse-cursor: pointer;
+                                clicked => { root.month-index = root.month-index < 11 ? root.month-index + 1 : 0; }
+                            }
+                        }
+                    }
+
+                    GridLayout {
+                        spacing: 8px;
+
+                        Row {
+                            for weekday in root.weekdays: Text {
+                                text: weekday;
+                                horizontal-alignment: center;
+                                color: Palette.secondary-foreground;
+                            }
+                        }
+
+                        for week-index in (root.weekdays-model.length / 7): Row {
+                            for day-index in 7: Rectangle {
+                                property <CalendarDay> calendar-day: root.weekdays-model[week-index * 7 + day-index];
+
+                                height: self.width;
+
+                                background: day-touch-area.has-hover || (root.days-model[root.day-index] == day-text.text && calendar-day.is-current-month) ? Palette.surface : transparent;
+                                border-radius: 8px;
+
+                                day-text := Text {
+                                    min-width: 0px;
+                                    text: calendar-day.day;
+                                    horizontal-alignment: center;
+                                    color: calculate-color();
+
+                                    pure function calculate-color() -> color {
+                                        if (!calendar-day.is-current-month) {
+                                            return Palette.secondary-foreground;
+                                        }
+                                        if (calendar-day.day == root.days-model[root.day-index]) {
+                                            return Palette.primary;
+                                        }
+                                        return Palette.foreground;
+                                    }
+                                }
+
+                                day-touch-area := TouchArea {
+                                    enabled: calendar-day.is-current-month;
+                                    mouse-cursor: pointer;
+
+                                    clicked => {
+                                        root.day-index = calendar-day.day - 1;
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+
+            // Footer with buttons
+            HorizontalLayout {
+                spacing: 8px;
+                alignment: end;
+                cross-axis-self-alignment: end;
+
+                // Deny
+                MaterialButton {
+                    text: @tr("Закрыть");
+                    background: Palette.surface;
+                    clicked => {
+                        root.close();
+                    }
+                }
+
+                // Apply
+                MaterialButton {
+                    text: @tr("Применить");
+                    clicked => {
+                        DatePickerAdapter.day-index = root.day-index;
+                        DatePickerAdapter.month-index = root.month-index;
+                        DatePickerAdapter.year-index = root.year-index;
+
+                        root.selected();
+                        root.close();
+                    }
+                }
+            }
+        }
+    }
+}
