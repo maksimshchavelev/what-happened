@@ -3,10 +3,12 @@
 
 /// Adapter for DatePicker
 mod date_picker;
+mod date_select_button;
 
 use crate::MainWindow;
 
 /// Configure the entire backend and all adapters for user interface elements
 pub fn setup_all(ui: &MainWindow) {
     date_picker::setup(ui);
+    date_select_button::setup(ui);
 }
