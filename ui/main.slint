@@ -1,0 +1,47 @@
+// Copyright (C) 2026 Maksim Shchavelev <maksimshchavelev@gmail.com>
+// SPDX-License-Identifier: GPL-3.0-or-later
+
+import { DatePicker, Text, DateSelectButton } from "@widgets";
+import { Palette, Fonts } from "@theme";
+
+export {
+    DatePickerAdapter,
+    DateSelectButtonAdapter,
+    CalendarDay,
+} from "@widgets";
+
+export component MainWindow inherits Window {
+    min-width: 1080px;
+    min-height: 720px;
+
+    VerticalLayout {
+        padding: 32px;
+        spacing: 8px;
+
+        // -------------------------- Header --------------------------
+        Text {
+            text: @tr("Что происходило в этот день?");
+            font-size: Fonts.font-size-big;
+            font-weight: 700;
+        }
+
+        Text {
+            text: @tr("Найдите исторические события по дате");
+            color: Palette.secondary-foreground;
+        }
+        // ------------------------------------------------------------
+
+        date-select-button := DateSelectButton {
+            with-year: date-picker.with-year;
+            selected-day: date-picker.selected-day;
+            selected-month: date-picker.selected-month;
+            selected-year: date-picker.selected-year;
+
+            clicked => { date-picker.show(); }
+        }
+    }
+
+    background: Palette.background;
+
+    date-picker := DatePicker { }
+}
