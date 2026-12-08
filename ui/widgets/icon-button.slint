@@ -1,0 +1,42 @@
+// Copyright (C) 2026 Maksim Shchavelev <maksimshchavelev@gmail.com>
+// SPDX-License-Identifier: GPL-3.0-or-later
+
+import { Palette } from "@theme";
+
+/// Rounded Material Button with icon instead of Text
+export component IconButton inherits Rectangle {
+    /// Padding of image to borders
+    in property <length> icon-padding: 8px;
+
+    /// Color of icon
+    in property <color> icon-color: Palette.foreground;
+
+    /// Icon source
+    in property <image> source;
+
+    /// When button was clicked
+    callback clicked();
+
+    background: Palette.primary;
+    min-width: 48px;
+    min-height: 24px;
+    border-radius: min(self.height / 2, 16px);
+    border-width: 1px;
+    border-color: self.background.brighter(20%);
+    horizontal-stretch: 0;
+    vertical-stretch: 0;
+
+    HorizontalLayout {
+        padding: root.icon-padding;
+
+        Image {
+            source: root.source;
+            colorize: root.icon-color;
+        }
+    }
+
+    TouchArea {
+        mouse-cursor: pointer;
+        clicked => { root.clicked() }
+    }
+}
