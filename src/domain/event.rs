@@ -2,10 +2,9 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 
 use chrono::NaiveDate;
-use serde::Deserialize;
 
 /// Represents historical event. Contains name of the event, description and date
-#[derive(Deserialize, Debug, Clone, PartialEq, Eq, Hash)]
+#[derive(Debug, Clone, PartialEq, Eq, Hash)]
 pub struct Event {
     /// Name of the event
     pub name: String,
