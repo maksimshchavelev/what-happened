@@ -3,6 +3,7 @@
 
 use crate::domain::Event;
 use async_trait::async_trait;
+use chrono::NaiveDate;
 use thiserror::Error;
 
 type BoxedError = Box<dyn std::error::Error + Send + Sync + 'static>;
@@ -10,10 +11,15 @@ type BoxedError = Box<dyn std::error::Error + Send + Sync + 'static>;
 /// Allows you to fetch historical events from any source
 #[async_trait]
 pub trait EventSource: Send + Sync {
-    /// Fetch historical events
+    /// Fetch historical events at specified `when` date with specific year
     /// # Returns
     /// `Vec` of `Event` struct if success, else `EventSourceError`
-    async fn fetch(&self) -> Result<Vec<Event>, EventSourceError>;
+    async fn fetch_with_year(&self, when: NaiveDate) -> Result<Vec<Event>, EventSourceError>;
+
+    /// Fetch historical events at specified `when` date. Year are ignored
+    /// # Returns
+    /// `Vec` of `Event` struct if success, else `EventSourceError`
+    async fn fetch_without_year(&self, when: NaiveDate) -> Result<Vec<Event>, EventSourceError>;
 }
 
 /// Describes errors that may occur in `EventSource`
