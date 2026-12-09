@@ -19,12 +19,15 @@ export component MaterialButton inherits Rectangle {
     /// Font size of the label
     in property <length> font-size: Fonts.font-size-default;
 
+    /// Internal paddings
+    in property <length> label-padding: 16px;
+
     /// "Clicked" signal of the button
     callback clicked <=> area.clicked;
 
     HorizontalLayout {
-        padding-left: 16px;
-        padding-right: 16px;
+        padding-left: root.label-padding;
+        padding-right: root.label-padding;
 
         Text {
             text: root.text;
