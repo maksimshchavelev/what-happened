@@ -1,0 +1,46 @@
+// Copyright (C) 2026 Maksim Shchavelev <maksimshchavelev@gmail.com>
+// SPDX-License-Identifier: GPL-3.0-or-later
+
+import { MaterialButton } from "material-button.slint";
+import { Palette, Fonts } from "@theme";
+
+/// Allows you to switch between pages
+export component PageSwitcher inherits HorizontalLayout {
+    cross-axis-alignment: center;
+    spacing: 8px;
+
+    /// Current page index
+    out property <int> current-page-index;
+
+    /// Maximum page index
+    in property <int> max-page-index;
+
+    MaterialButton {
+        text: "<";
+        padding: 2px;
+        background: Palette.panel;
+        font-size: Fonts.font-size-medium;
+        clicked => {
+            if (parent.current-page-index > 0) {
+                parent.current-page-index -= 1;
+            }
+        }
+    }
+
+    Text {
+        text: "\{parent.current-page-index + 1} / \{(parent.max-page-index + 1).to-fixed(0)}";
+        font-size: Fonts.font-size-medium;
+    }
+
+    MaterialButton {
+        text: ">";
+        padding: 2px;
+        background: Palette.panel;
+        font-size: Fonts.font-size-medium;
+        clicked => {
+            if (parent.current-page-index < parent.max-page-index) {
+                parent.current-page-index += 1;
+            }
+        }
+    }
+}
