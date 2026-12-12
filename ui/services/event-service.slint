@@ -1,0 +1,35 @@
+// Copyright (C) 2026 Maksim Shchavelev <maksimshchavelev@gmail.com>
+// SPDX-License-Identifier: GPL-3.0-or-later
+
+/// Represents an event
+export struct Event {
+    /// Title of the event
+    title: string,
+
+    /// Description of the event
+    description: string,
+
+    /// Short description for event preview
+    short_description: string,
+
+    /// Date of the event
+    date: string,
+}
+
+/// An event-handling service. Executes requests in the Rust backend
+export global EventService {
+    /// Request for fetching events with year. `events` property will be changed after finishing
+    callback fetch-events-with-year(day: int, month: int, year: int);
+
+    /// Request for fetching events with any year. `events` property will be changed after finishing
+    callback fetch-events-without-year(day: int, month: int);
+
+    /// Array of pages with events
+    in property <[[Event]]> events;
+
+    /// Contains error description
+    in property <string> error;
+
+    /// Total count of events in all pages
+    in property <int> events-count;
+}
