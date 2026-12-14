@@ -1,8 +1,21 @@
 // Copyright (C) 2026 Maksim Shchavelev <maksimshchavelev@gmail.com>
 // SPDX-License-Identifier: GPL-3.0-or-later
 
-import { DatePicker, Text, DateSelectButton } from "@widgets";
+import {
+    DatePicker,
+    Text,
+    DateSelectButton,
+    IconButton,
+    InlineMessage,
+    InlineMessageType,
+    PageSwitcher,
+    Spinner,
+    EventView,
+} from "@widgets";
+
+import { EventService } from "@services";
 import { Palette, Fonts } from "@theme";
+import { ListView } from "std-widgets.slint";
 
 export {
     DatePickerAdapter,
@@ -10,38 +23,136 @@ export {
     CalendarDay,
 } from "@widgets";
 
+export { EventService } from "@services";
+
 export component MainWindow inherits Window {
+    property <string> event-service-error: EventService.error;
+
     min-width: 1080px;
     min-height: 720px;
 
+    title: "What Happened?";
+
     VerticalLayout {
         padding: 32px;
-        spacing: 8px;
+        spacing: 16px;
 
         // -------------------------- Header --------------------------
-        Text {
-            text: @tr("Что происходило в этот день?");
-            font-size: Fonts.font-size-big;
-            font-weight: 700;
-        }
+        VerticalLayout {
+            spacing: 8px;
 
-        Text {
-            text: @tr("Найдите исторические события по дате");
-            color: Palette.secondary-foreground;
+            Text {
+                text: @tr("Что происходило в этот день?");
+                font-size: Fonts.font-size-big;
+                font-weight: 700;
+            }
+
+            Text {
+                text: @tr("Найдите исторические события по дате");
+                color: Palette.secondary-foreground;
+            }
         }
         // ------------------------------------------------------------
 
-        date-select-button := DateSelectButton {
-            with-year: date-picker.with-year;
-            selected-day: date-picker.selected-day;
-            selected-month: date-picker.selected-month;
-            selected-year: date-picker.selected-year;
+        // Search field with search button
+        HorizontalLayout {
+            spacing: 8px;
 
-            clicked => { date-picker.show(); }
+            date-select-button := DateSelectButton {
+                with-year: date-picker.with-year;
+                selected-day: date-picker.selected-day;
+                selected-month: date-picker.selected-month;
+                selected-year: date-picker.selected-year;
+
+                clicked => { date-picker.show(); }
+            }
+
+            IconButton {
+                source: @image-url("icons/search.svg");
+                clicked => {
+                    if (date-picker.with-year) {
+                        EventService.fetch-events-with-year(date-picker.selected-day, date-picker.selected-month, date-picker.selected-year);
+                    } else {
+                        EventService.fetch-events-without-year(date-picker.selected-day, date-picker.selected-month);
+                    }
+                }
+            }
+        }
+
+        HorizontalLayout {
+            spacing: 8px;
+            cross-axis-alignment: center;
+
+            VerticalLayout {
+                spacing: 4px;
+
+                Text {
+                    text: @tr("tooltip" => "Информация носит справочный характер. Проверяйте факты в нескольких источниках.");
+                    wrap: word-wrap;
+                    color: Palette.secondary-foreground;
+                }
+
+                Text {
+                    text: EventService.is-loading ? @tr("Поиск...") : @tr("event-service" => "Найдено {}", format-events(EventService.events-count));
+
+                    public pure function format-events(count: int) -> string {
+                        if (Math.mod(count, 100) >= 11 && Math.mod(count, 100) <= 14) {
+                            return @tr("event-service" => "{} событий", count);
+                        }
+                        if (Math.mod(count, 10) == 1) {
+                            return @tr("event-service" => "{} событие", count);
+                        }
+                        if (Math.mod(count, 10) >= 2 && Math.mod(count, 10) <= 4) {
+                            return @tr("event-service" => "{} события", count);
+                        }
+                        return @tr("event-service" => "{} событий", count);
+                    }
+                }
+            }
+
+            page-switcher := PageSwitcher {
+                cross-axis-self-alignment: end;
+                max-page-index: EventService.events-count / 20;
+            }
+        }
+
+        // Loading indicator
+        if EventService.is-loading: Rectangle {
+            vertical-stretch: 1;
+
+            Spinner { }
+        }
+
+        // Container of events
+        if !EventService.is-loading: ListView {
+            vertical-stretch: 1;
+            vertical-scrollbar-policy: always-off;
+            horizontal-scrollbar-policy: always-off;
+
+            for event in EventService.events[page-switcher.current-page-index]: HorizontalLayout {
+                padding-bottom: 16px;
+
+                EventView {
+                    horizontal-stretch: 1;
+
+                    date: event.date;
+                    title: event.title;
+                    description: event.description;
+                    short-description: event.short-description;
+                }
+            }
         }
     }
 
     background: Palette.background;
 
     date-picker := DatePicker { }
+
+    changed event-service-error => {
+        if (event-service-error.is-empty) {
+            return;
+        }
+        //inline-message.type = InlineMessageType.Error;
+        //inline-message.text = @tr("event-service" => "Не удалось загрузить события: ") + event-service-error;
+    }
 }
