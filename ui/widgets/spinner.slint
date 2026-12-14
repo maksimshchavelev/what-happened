@@ -1,0 +1,56 @@
+// Copyright (C) 2026 Maksim Shchavelev <maksimshchavelev@gmail.com>
+// SPDX-License-Identifier: GPL-3.0-or-later
+
+import { Palette } from "@theme";
+
+/// Circular loading indicator
+export component Spinner inherits Rectangle {
+    /// Size of the spinner
+    in property <length> size: 128px;
+
+    /// Color of the spinner
+    in property <color> indicator-color: Palette.primary;
+
+    /// Duration of one complete rotation
+    in property <duration> rotation-duration: 1800ms;
+
+    width: root.size;
+    height: root.size;
+
+    /// Progress of the current rotation
+    property <float> rotation-progress: 0;
+
+    animate rotation-progress {
+        duration: root.rotation-duration;
+        iteration-count: -1;
+        easing: linear;
+    }
+
+    init => {
+        rotation-progress = 1;
+    }
+
+    for i in 12: Rectangle {
+        /// Diameter of each spinner dot
+        property <length> dot-size: root.size * 12%;
+
+        /// Distance from the center to each spinner dot
+        property <length> radius: root.size * 34%;
+
+        /// Current angle of the spinner dot
+        property <angle> angle:
+            i * 30deg + root.rotation-progress * 360deg;
+
+        width: self.dot-size;
+        height: self.dot-size;
+
+        x: root.width / 2 - self.width / 2
+            + sin(self.angle) * self.radius;
+
+        y: root.height / 2 - self.height / 2
+            - cos(self.angle) * self.radius;
+
+        background: root.indicator-color.transparentize(i * 8%);
+        border-radius: self.width / 2;
+    }
+}
