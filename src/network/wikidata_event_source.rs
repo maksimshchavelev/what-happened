@@ -24,15 +24,6 @@ const WIKIPEDIA_BATCH_SIZE: usize = 20;
 /// Maximum number of events returned by a single query.
 const EVENT_LIMIT: usize = 1000;
 
-/// SPARQL prefixes used by every query.
-const SPARQL_PREFIXES: &str = r#"
-PREFIX wd:     <http://www.wikidata.org/entity/>
-PREFIX wdt:    <http://www.wikidata.org/prop/direct/>
-PREFIX rdfs:   <http://www.w3.org/2000/01/rdf-schema#>
-PREFIX schema: <http://schema.org/>
-PREFIX xsd:    <http://www.w3.org/2001/XMLSchema#>
-"#;
-
 /// An event source that retrieves historical events from Wikidata.
 ///
 /// Event names and descriptions are retrieved exclusively in the configured
