@@ -1,0 +1,177 @@
+// Copyright (C) 2026 Maksim Shchavelev <maksimshchavelev@gmail.com>
+// SPDX-License-Identifier: GPL-3.0-or-later
+
+import { Text } from "text.slint";
+import { MaterialButton } from "material-button.slint";
+import { Palette, Fonts } from "@theme";
+
+/// Expandable historical event card
+export component EventView inherits Rectangle {
+    /// Event date
+    in property <string> date;
+
+    /// Event title
+    in property <string> title;
+
+    /// Full event description
+    in property <string> description;
+
+    /// Short event description displayed when collapsed
+    in property <string> short-description;
+
+    /// Indicates whether the description is expanded
+    property <bool> opened: false;
+
+    /// Indicates whether the full text is currently displayed
+    property <bool> show-full-description: false;
+
+    /// Description displayed when the card is collapsed
+    property <string> collapsed-description:
+        root.short-description.is-empty
+        ? root.description
+        : root.short-description;
+
+    /// Indicates whether the title or description exceeds its available width
+    property <bool> has-overflow:
+        title-measure.preferred-width > title-text.width ||
+        (!root.collapsed-description.is-empty &&
+        collapsed-description-measure.preferred-width > description-container.width);
+
+    /// Height of the card when collapsed
+    property <length> collapsed-height: max(
+        76px,
+        32px + max(
+            date-text.preferred-height,
+            max(
+                title-measure.preferred-height +
+        (root.collapsed-description.is-empty
+        ? 0px
+        : 8px + collapsed-description-measure.preferred-height),
+                expand-button.preferred-height)));
+
+    /// Target height of the card
+    property <length> target-height:
+        root.opened
+        ? max(76px, content.preferred-height)
+        : root.collapsed-height;
+
+    background: Palette.panel;
+    border-color: self.background.brighter(50%);
+    border-radius: 16px;
+    border-width: 1px;
+    clip: true;
+
+    height: root.target-height;
+
+    content := HorizontalLayout {
+        padding: 16px;
+        padding-right: 4px;
+        spacing: 16px;
+        cross-axis-alignment: center;
+
+        date-text := Text {
+            min-width: 100px;
+            text: root.date;
+            font-size: Fonts.font-size-medium;
+            color: Palette.secondary-foreground;
+        }
+
+        Rectangle {
+            height: 100%;
+            width: 2px;
+            border-radius: 1px;
+            background: Palette.surface.brighter(40%);
+        }
+
+        description-container := VerticalLayout {
+            spacing: 8px;
+
+            cross-axis-self-alignment: root.collapsed-description.is-empty ? center : start;
+
+            title-text := Text {
+                text: root.title;
+                font-size: Fonts.font-size-medium;
+                horizontal-stretch: 1;
+                overflow: root.show-full-description ? clip : elide;
+                wrap: root.show-full-description ? word-wrap : no-wrap;
+            }
+
+            if !root.collapsed-description.is-empty: description-text := Text {
+                text: root.show-full-description && !root.description.is-empty
+                    ? root.description
+                    : root.collapsed-description;
+
+                overflow: root.show-full-description && !root.description.is-empty
+                    ? clip
+                    : elide;
+
+                wrap: root.show-full-description && !root.description.is-empty
+                    ? word-wrap
+                    : no-wrap;
+
+                color: Palette.secondary-foreground;
+                horizontal-stretch: 1;
+            }
+        }
+
+        expand-button := MaterialButton {
+            visible: root.has-overflow;
+            opacity: 0.7;
+
+            background: transparent;
+            text: root.opened ? "▲" : "▼";
+        }
+    }
+
+    /// Measures the natural width and height of the title
+    title-measure := Text {
+        x: 0px;
+        y: 0px;
+
+        text: root.title;
+        font-size: Fonts.font-size-medium;
+        visible: false;
+    }
+
+    /// Measures the natural height and width of the collapsed description
+    collapsed-description-measure := Text {
+        x: 0px;
+        y: 0px;
+
+        text: root.collapsed-description;
+        font-size: Fonts.font-size-medium;
+        visible: false;
+    }
+
+    /// Handles clicks on the card when its content overflows
+    TouchArea {
+        enabled: root.has-overflow;
+        mouse-cursor: pointer;
+
+        clicked => {
+            if (root.has-overflow) {
+                if (!root.opened) {
+                    root.show-full-description = true;
+                    root.opened = true;
+                } else {
+                    root.opened = false;
+                }
+            }
+        }
+    }
+
+    animate height {
+        duration: 250ms;
+        easing: ease-in-out;
+    }
+
+    /// Replaces the full text after the collapse animation finishes
+    changed height => {
+        if (
+            !root.opened &&
+            root.show-full-description &&
+            root.height <= root.collapsed-height) {
+            root.show-full-description = false;
+        }
+    }
+}
