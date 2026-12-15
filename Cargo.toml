@@ -18,3 +18,8 @@ thiserror = "2.0.21"
 
 [build-dependencies]
 slint-build = "1.19.1"
+
+[package.metadata.appimage]
+icon = "assets/icon.png"
+desktop_entry = "assets/what-happened.desktop"
+assets = ["assets/usr"]
