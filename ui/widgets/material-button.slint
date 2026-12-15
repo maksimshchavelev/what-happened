@@ -10,7 +10,7 @@ export component MaterialButton inherits Rectangle {
     min-height: 40px;
 
     horizontal-stretch: 0;
-    background: Palette.primary;
+    background: root.clickable ? Palette.primary : Palette.primary.darker(60%);
     border-radius: self.height / 2;
 
     /// Text of the button
@@ -21,6 +21,9 @@ export component MaterialButton inherits Rectangle {
 
     /// Internal paddings
     in property <length> label-padding: 16px;
+
+    /// Is button clickable
+    in property <bool> clickable: true;
 
     /// "Clicked" signal of the button
     callback clicked <=> area.clicked;
@@ -34,10 +37,12 @@ export component MaterialButton inherits Rectangle {
             font-size: root.font-size;
             horizontal-alignment: center;
             vertical-alignment: center;
+            color: root.clickable ? Palette.foreground : Palette.foreground.darker(60%);
         }
     }
 
     area := TouchArea {
+        enabled: root.clickable;
         mouse-cursor: pointer;
     }
 }
