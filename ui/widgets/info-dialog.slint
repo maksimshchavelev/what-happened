@@ -1,0 +1,70 @@
+// Copyright (C) 2026 Maksim Shchavelev <maksimshchavelev@gmail.com>
+// SPDX-License-Identifier: GPL-3.0-or-later
+
+import { Palette, Fonts } from "@theme";
+import { DimOverlay } from "@components";
+import { MaterialButton } from "material-button.slint";
+import { Text } from "text.slint";
+
+/// Dialog that displays provided information
+export component InfoDialog inherits DimOverlay {
+    /// Header of message
+    in property <string> header;
+
+    /// Message
+    in property <string> message;
+
+    /// Is dialog opened
+    out property <bool> is-open: popup.is-open;
+
+    /// Show dialog
+    public function show() {
+        popup.show();
+    }
+
+    /// Close dialog
+    public function close() {
+        popup.close();
+    }
+
+    active: is-open;
+
+    popup := PopupWindow {
+        width: clamp(layout.preferred-width, 260px, 420px);
+        close-policy: PopupClosePolicy.close-on-click-outside;
+
+        x: (root.width - self.width) / 2;
+        y: (root.height - self.height) / 2;
+
+        Rectangle {
+            background: Palette.panel;
+            border-radius: 16px;
+            border-width: 1px;
+            border-color: Palette.panel.brighter(30%);
+
+            layout := VerticalLayout {
+                padding: 16px;
+                spacing: 16px;
+
+                Text {
+                    font-size: Fonts.font-size-medium;
+                    text: root.header;
+                    wrap: word-wrap;
+                }
+
+                Text {
+                    color: Palette.secondary-foreground;
+                    text: root.message;
+                    wrap: word-wrap;
+                }
+
+                MaterialButton {
+                    cross-axis-self-alignment: end;
+                    text: "OK";
+                    border-radius: 12px;
+                    clicked => { root.close(); }
+                }
+            }
+        }
+    }
+}

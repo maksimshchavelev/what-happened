@@ -11,6 +11,7 @@ import {
     PageSwitcher,
     Spinner,
     EventView,
+    InfoDialog,
 } from "@widgets";
 
 import { EventService } from "@services";
@@ -147,12 +148,15 @@ export component MainWindow inherits Window {
     background: Palette.background;
 
     date-picker := DatePicker { }
+    info-dialog := InfoDialog {}
 
     changed event-service-error => {
         if (event-service-error.is-empty) {
             return;
         }
-        //inline-message.type = InlineMessageType.Error;
-        //inline-message.text = @tr("event-service" => "Не удалось загрузить события: ") + event-service-error;
+
+        info-dialog.header = @tr("Произошла ошибка");
+        info-dialog.message = @tr("event-service" => "Не удалось загрузить события:\n{}", event-service-error);
+        info-dialog.show();
     }
 }
