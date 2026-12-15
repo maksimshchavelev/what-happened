@@ -2,44 +2,89 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 
 import { MaterialButton } from "material-button.slint";
+import { Text } from "text.slint";
 import { Palette, Fonts } from "@theme";
 
 /// Allows you to switch between pages
-export component PageSwitcher inherits HorizontalLayout {
-    cross-axis-alignment: center;
-    spacing: 8px;
-
+export component PageSwitcher inherits Rectangle {
     /// Current page index
     out property <int> current-page-index;
 
     /// Maximum page index
     in property <int> max-page-index;
 
-    MaterialButton {
-        text: "<";
-        label-padding: 2px;
-        background: Palette.panel;
-        font-size: Fonts.font-size-medium;
-        clicked => {
-            if (parent.current-page-index > 0) {
-                parent.current-page-index -= 1;
+    property <bool> can-go-prev: root.current-page-index > 0;
+    property <bool> can-go-next: root.current-page-index < root.max-page-index;
+
+    width: layout.preferred-width;
+    height: 40px;
+    background: Palette.panel;
+    border-radius: self.height / 2;
+    border-width: 1px;
+    border-color: Palette.panel.brighter(25%);
+
+    layout := HorizontalLayout {
+        padding: 4px;
+        spacing: 4px;
+        cross-axis-alignment: center;
+
+        MaterialButton {
+            width: 32px;
+            height: 32px;
+            label-padding: 0px;
+            background: root.can-go-prev ? Palette.surface : transparent;
+            clickable: root.can-go-prev;
+
+            Path {
+                width: 8px;
+                height: 14px;
+                x: (parent.width - self.width) / 2;
+                y: (parent.height - self.height) / 2;
+                stroke: root.can-go-prev ? Palette.foreground : Palette.foreground.darker(60%);
+                stroke-width: 2px;
+                stroke-line-cap: round;
+                stroke-line-join: round;
+                commands: "M 7 1 L 1 7 L 7 13";
+            }
+
+            clicked => {
+                if (root.can-go-prev) {
+                    root.current-page-index -= 1;
+                }
             }
         }
-    }
 
-    Text {
-        text: "\{parent.current-page-index + 1} / \{(parent.max-page-index + 1).to-fixed(0)}";
-        font-size: Fonts.font-size-medium;
-    }
+        Text {
+            min-width: 64px;
+            horizontal-alignment: center;
+            vertical-alignment: center;
+            text: "\{root.current-page-index + 1} / \{max(1, root.max-page-index + 1)}";
+            color: Palette.secondary-foreground;
+        }
 
-    MaterialButton {
-        text: ">";
-        label-padding: 2px;
-        background: Palette.panel;
-        font-size: Fonts.font-size-medium;
-        clicked => {
-            if (parent.current-page-index < parent.max-page-index) {
-                parent.current-page-index += 1;
+        MaterialButton {
+            width: 32px;
+            height: 32px;
+            label-padding: 0px;
+            background: root.can-go-next ? Palette.surface : transparent;
+            clickable: root.can-go-next;
+
+            Path {
+                width: 8px;
+                height: 14px;
+                x: (parent.width - self.width) / 2;
+                y: (parent.height - self.height) / 2;
+                stroke: root.can-go-next ? Palette.foreground : Palette.foreground.darker(60%);
+                stroke-width: 2px;
+                stroke-line-cap: round;
+                stroke-line-join: round;
+                commands: "M 1 1 L 7 7 L 1 13";
+            }
+
+            clicked => {
+                if (root.can-go-next) {
+                    root.current-page-index += 1;
+                }
             }
         }
     }
