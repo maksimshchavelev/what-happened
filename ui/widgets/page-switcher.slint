@@ -13,6 +13,11 @@ export component PageSwitcher inherits Rectangle {
     /// Maximum page index
     in property <int> max-page-index;
 
+    /// Reset current page index to zero
+    public function reset() {
+        root.current-page-index = 0;
+    }
+
     property <bool> can-go-prev: root.current-page-index > 0;
     property <bool> can-go-next: root.current-page-index < root.max-page-index;
 
