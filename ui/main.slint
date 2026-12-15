@@ -26,6 +26,7 @@ export { EventService } from "@services";
 
 export component MainWindow inherits Window {
     property <string> event-service-error: EventService.error;
+    property <bool> event-service-is-loading: EventService.is-loading;
 
     min-width: 1080px;
     min-height: 720px;
@@ -68,7 +69,7 @@ export component MainWindow inherits Window {
 
             IconButton {
                 source: @image-url("icons/search.svg");
-                clickable: !EventService.is-loading;
+                clickable: !root.event-service-is-loading;
                 clicked => {
                     if (date-picker.with-year) {
                         EventService.fetch-events-with-year(date-picker.selected-day, date-picker.selected-month, date-picker.selected-year);
@@ -93,7 +94,7 @@ export component MainWindow inherits Window {
                 }
 
                 Text {
-                    text: EventService.is-loading ? @tr("Поиск...") : @tr("event-service" => "Найдено {}", format-events(EventService.events-count));
+                    text: root.event-service-is-loading ? @tr("Поиск...") : @tr("event-service" => "Найдено {}", format-events(EventService.events-count));
 
                     public pure function format-events(count: int) -> string {
                         if (Math.mod(count, 100) >= 11 && Math.mod(count, 100) <= 14) {
@@ -117,14 +118,14 @@ export component MainWindow inherits Window {
         }
 
         // Loading indicator
-        if EventService.is-loading: Rectangle {
+        if root.event-service-is-loading: Rectangle {
             vertical-stretch: 1;
 
             Spinner { }
         }
 
         // Container of events
-        if !EventService.is-loading: ListView {
+        if !root.event-service-is-loading: ListView {
             vertical-stretch: 1;
             vertical-scrollbar-policy: always-off;
             horizontal-scrollbar-policy: always-off;
@@ -163,5 +164,11 @@ export component MainWindow inherits Window {
         info-dialog.header = @tr("Произошла ошибка");
         info-dialog.message = @tr("event-service" => "Не удалось загрузить события:\n{}", event-service-error);
         info-dialog.show();
+    }
+
+    changed event-service-is-loading => {
+        if (!event-service-is-loading) {
+            page-switcher.reset();
+        }
     }
 }
