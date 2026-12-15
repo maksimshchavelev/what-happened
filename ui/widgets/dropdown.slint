@@ -1,7 +1,7 @@
 // Copyright (C) 2026 Maksim Shchavelev <maksimshchavelev@gmail.com>
 // SPDX-License-Identifier: GPL-3.0-or-later
 
-import { Palette } from "@theme";
+import { Palette, Fonts } from "@theme";
 import { Text } from "text.slint";
 import { ListView } from "std-widgets.slint";
 
@@ -38,8 +38,9 @@ export component Dropdown inherits Rectangle {
         }
 
         Text {
-            text: "▾";
+            text: "▼";
             color: Palette.foreground.transparentize(30%);
+            font-size: Fonts.font-size-small;
         }
     }
 
