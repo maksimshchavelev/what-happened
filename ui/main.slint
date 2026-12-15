@@ -129,6 +129,12 @@ export component MainWindow inherits Window {
             vertical-scrollbar-policy: always-off;
             horizontal-scrollbar-policy: always-off;
 
+            property <int> current-page-index: page-switcher.current-page-index;
+
+            changed current-page-index => {
+                self.content-y = 0px;
+            }
+
             for event in EventService.events[page-switcher.current-page-index]: HorizontalLayout {
                 padding-bottom: 16px;
 
