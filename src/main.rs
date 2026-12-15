@@ -1,6 +1,8 @@
 // Copyright (C) 2026 Maksim Shchavelev <maksimshchavelev@gmail.com>
 // SPDX-License-Identifier: GPL-3.0-or-later
 
+#![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
+
 use std::sync::Arc;
 
 mod domain;
