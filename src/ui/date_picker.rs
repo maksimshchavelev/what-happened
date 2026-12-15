@@ -6,6 +6,9 @@ use chrono::{Datelike, Days, Utc};
 use slint::ModelExt;
 use slint::{ComponentHandle, ModelRc, SharedString, VecModel};
 
+/// Maximum event year
+const MAX_YEAR: i32 = 2013;
+
 /// Configure the backend for DatePicker
 pub(super) fn setup(ui: &MainWindow) {
     let adapter = ui.global::<DatePickerAdapter>();
@@ -16,7 +19,7 @@ pub(super) fn setup(ui: &MainWindow) {
 
     adapter.on_current_day(|| Utc::now().date_naive().day() as i32);
     adapter.on_current_month(|| Utc::now().date_naive().month() as i32);
-    adapter.on_current_year(|| Utc::now().date_naive().year());
+    adapter.on_current_year(|| Utc::now().date_naive().year().clamp(0, MAX_YEAR));
 }
 
 /// Builds a model of days based on the selected month and year. For dropdown
@@ -67,11 +70,9 @@ fn weekdays_model_handler(month: i32, year: i32) -> ModelRc<CalendarDay> {
 /// # Returns
 /// `ModelRc<SharedString>` to pass it into slint frontend
 fn years_model_handler() -> ModelRc<SharedString> {
-    let current_year = Utc::now().date_naive().year();
-
     ModelRc::new(
-        (current_year as usize + 1)
-            .map(move |index| SharedString::from((current_year - index).to_string())),
+        (MAX_YEAR as usize + 1)
+            .map(move |index| SharedString::from((MAX_YEAR - index).to_string())),
     )
 }
 
