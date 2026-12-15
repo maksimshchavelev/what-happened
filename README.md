@@ -74,7 +74,7 @@ cargo run --release
 При сборке Slint использует `slint-build` для обработки интерфейса. Для Windows дополнительно подключается
 `winresource`, используемый на этапе сборки целевой платформы.
 
-### Сборка AppImage для Linux:
+### Сборка AppImage для Linux
 
 Предварительно нужно установить `cargo-appimage`:
 
