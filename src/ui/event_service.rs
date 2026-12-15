@@ -5,7 +5,7 @@ use crate::domain::AppState;
 use crate::{Event, EventService, MainWindow};
 use async_compat::CompatExt;
 use scopeguard::defer;
-use slint::{ComponentHandle, ModelRc, VecModel, Weak};
+use slint::{ComponentHandle, ModelRc, SharedString, VecModel, Weak};
 use std::sync::Arc;
 
 /// Setup backend of event service
@@ -50,7 +50,8 @@ fn fetch_events_with_year_handler(
 
             defer!(event_service.set_is_loading(false));
             event_service.set_is_loading(true);
-
+            event_service.set_error(SharedString::default());
+            
             log::info!("Fetching started");
 
             let events = state.event_source().fetch_with_year(date).await;
@@ -97,6 +98,7 @@ fn fetch_events_without_year_handler(
 
             defer!(event_service.set_is_loading(false));
             event_service.set_is_loading(true);
+            event_service.set_error(SharedString::default());
 
             log::info!("Fetching started");
 
