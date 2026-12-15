@@ -24,6 +24,12 @@ const WIKIPEDIA_BATCH_SIZE: usize = 20;
 /// Maximum number of events returned by a single query.
 const EVENT_LIMIT: usize = 1000;
 
+/// Minimum event year
+const MIN_YEAR: i32 = 0;
+
+/// Maximum event year
+const MAX_YEAR: i32 = 2013;
+
 /// An event source that retrieves historical events from Wikidata.
 ///
 /// Event names and descriptions are retrieved exclusively in the configured
@@ -391,32 +397,28 @@ impl WikidataEventSource {
 
         Ok(extracts)
     }
-    
+
     /// Build WikiData query
     /// # Returns
     /// `String` with query
     fn build_query(&self, when: NaiveDate, year: Option<i32>) -> String {
-        use chrono::{Datelike, NaiveDate, Utc};
-
-        let current_year = Utc::now().date_naive().year();
+        use chrono::{Datelike, NaiveDate};
 
         let date_filter = match year {
-            Some(year) if year <= current_year => {
+            Some(year) if (MIN_YEAR..=MAX_YEAR).contains(&year) => {
                 match NaiveDate::from_ymd_opt(year, when.month(), when.day()) {
-                    Some(start_date) => {
-                        match start_date.succ_opt() {
-                            Some(end_date) => format!(
-                                r#"
+                    Some(start_date) => match start_date.succ_opt() {
+                        Some(end_date) => format!(
+                            r#"
                             FILTER(
                                 ?dateValue >= "{}T00:00:00Z"^^xsd:dateTime &&
                                 ?dateValue < "{}T00:00:00Z"^^xsd:dateTime
                             )
                             "#,
-                                start_date, end_date
-                            ),
-                            None => "FILTER(false)".to_owned(),
-                        }
-                    }
+                            start_date, end_date
+                        ),
+                        None => "FILTER(false)".to_owned(),
+                    },
                     None => "FILTER(false)".to_owned(),
                 }
             }
@@ -428,12 +430,14 @@ impl WikidataEventSource {
             FILTER(
                 MONTH(?dateValue) = {} &&
                 DAY(?dateValue) = {} &&
+                YEAR(?dateValue) >= {} &&
                 YEAR(?dateValue) <= {}
             )
             "#,
                 when.month(),
                 when.day(),
-                current_year
+                MIN_YEAR,
+                MAX_YEAR
             ),
         };
 
@@ -505,7 +509,7 @@ impl WikidataEventSource {
 impl EventSource for WikidataEventSource {
     /// Fetches events that occurred on the specified calendar date.
     async fn fetch_with_year(&self, when: NaiveDate) -> Result<Vec<Event>, EventSourceError> {
-        let query = self.build_query(when, Some(when.year()));
+        let query = self.build_query(when, Some(when.year().clamp(MIN_YEAR, MAX_YEAR)));
 
         self.run_query(&query).await
     }
