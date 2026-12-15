@@ -51,7 +51,7 @@ fn fetch_events_with_year_handler(
             defer!(event_service.set_is_loading(false));
             event_service.set_is_loading(true);
             event_service.set_error(SharedString::default());
-            
+
             log::info!("Fetching started");
 
             let events = state.event_source().fetch_with_year(date).await;
@@ -143,7 +143,7 @@ fn process_events(
                 .collect::<Vec<_>>()
                 .join(" ")
                 .into(),
-            date: e.date.format("%d.%m.%Y").to_string().into(),
+            date: e.date.format("%d.%m.%-Y").to_string().into(),
         })
         .collect();
 
