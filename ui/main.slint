@@ -68,6 +68,7 @@ export component MainWindow inherits Window {
 
             IconButton {
                 source: @image-url("icons/search.svg");
+                clickable: !EventService.is-loading;
                 clicked => {
                     if (date-picker.with-year) {
                         EventService.fetch-events-with-year(date-picker.selected-day, date-picker.selected-month, date-picker.selected-year);
@@ -146,13 +147,13 @@ export component MainWindow inherits Window {
     background: Palette.background;
 
     date-picker := DatePicker { }
-    info-dialog := InfoDialog {}
+
+    info-dialog := InfoDialog { }
 
     changed event-service-error => {
         if (event-service-error.is-empty) {
             return;
         }
-
         info-dialog.header = @tr("Произошла ошибка");
         info-dialog.message = @tr("event-service" => "Не удалось загрузить события:\n{}", event-service-error);
         info-dialog.show();

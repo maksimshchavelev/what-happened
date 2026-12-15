@@ -14,10 +14,13 @@ export component IconButton inherits Rectangle {
     /// Icon source
     in property <image> source;
 
+    /// Is button clickable
+    in property <bool> clickable: true;
+
     /// When button was clicked
     callback clicked();
 
-    background: Palette.primary;
+    background: root.clickable ? Palette.primary : Palette.primary.darker(60%);
     min-width: 48px;
     min-height: 24px;
     border-radius: min(self.height / 2, 16px);
@@ -32,10 +35,12 @@ export component IconButton inherits Rectangle {
         Image {
             source: root.source;
             colorize: root.icon-color;
+            opacity: root.clickable ? 100% : 40%;
         }
     }
 
     TouchArea {
+        enabled: root.clickable;
         mouse-cursor: pointer;
         clicked => { root.clicked() }
     }
